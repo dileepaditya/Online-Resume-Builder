@@ -1,0 +1,391 @@
+<!-- Save this as resume_builder.html and open in browser -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Online Resume Builder</title>
+
+  <style>
+    :root{
+      --accent:#1f6feb;
+      --muted:#666;
+      --card-bg:#ffffff;
+      --surface:#f4f6fb;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    body{
+      margin:0;
+      padding:20px;
+      background:linear-gradient(180deg,#eef2ff 0%, #ffffff 100%);
+      color:#0f172a;
+    }
+    .wrap{
+      display:flex;
+      gap:24px;
+      max-width:1200px;
+      margin:0 auto;
+      align-items:flex-start;
+    }
+    .panel{
+      width:48%;
+      background:var(--card-bg);
+      padding:18px;
+      border-radius:12px;
+      box-shadow:0 6px 22px rgba(16,24,40,0.06);
+    }
+    h2{ margin:0 0 12px 0; font-size:20px; }
+    label{ display:block; font-weight:600; margin-top:10px; color:var(--muted); font-size:13px; }
+    input[type="text"], input[type="email"], textarea, select{
+      width:100%;
+      padding:8px 10px;
+      margin-top:6px;
+      border:1px solid #e6e9ef;
+      border-radius:8px;
+      font-size:14px;
+      box-sizing:border-box;
+    }
+    textarea{ min-height:60px; resize:vertical; }
+    .row{ display:flex; gap:10px; }
+    .col-2{ width:50%; }
+    .small-btn{
+      padding:8px 12px;
+      border-radius:8px;
+      border:none;
+      background:var(--accent);
+      color:white;
+      cursor:pointer;
+      margin-top:12px;
+    }
+    .mutebtn{
+      background:#e9eefc;
+      color:var(--accent);
+      border:1px solid #e1e8ff;
+    }
+    .item{
+      border:1px dashed #e6e9ef;
+      padding:8px;
+      border-radius:8px;
+      margin-top:10px;
+    }
+    .actions{ display:flex; gap:8px; margin-top:12px; }
+    .preview-wrap{
+      width:52%;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .preview{
+      background:var(--card-bg);
+      padding:18px;
+      border-radius:12px;
+      min-height:600px;
+      box-shadow:0 6px 22px rgba(16,24,40,0.05);
+    }
+    .resume{
+      background:white;
+      padding:18px;
+      border-radius:6px;
+      color:#111827;
+    }
+    .r-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      border-bottom:1px solid #eee;
+      padding-bottom:8px;
+      margin-bottom:12px;
+    }
+    .r-name{ font-size:20px; font-weight:700; }
+    .r-contact{ text-align:right; color:var(--muted); font-size:13px; }
+    .section-title{ font-weight:700; margin-top:10px; margin-bottom:6px; color:var(--accent); font-size:14px; }
+    ul.pl{ padding-left:18px; margin:6px 0; }
+    .skill-badge{
+      display:inline-block;
+      padding:6px 8px;
+      border-radius:999px;
+      border:1px solid #e6e9ef;
+      margin:3px;
+      font-size:13px;
+      background:#fbfdff;
+    }
+    .template-2 .r-header{ border-bottom:0; }
+    .template-2{ border-left:6px solid var(--accent); padding-left:12px; }
+    .controls{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+    .note{ color:var(--muted); font-size:13px; margin-top:8px; }
+    @media(max-width:980px){
+      .wrap{ flex-direction:column; padding:12px; }
+      .panel,.preview-wrap{ width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div style="max-width:1200px;margin:0 auto;"><h1 style="margin:0 0 12px 0;">Online Resume Builder</h1></div>
+
+  <div class="wrap">
+    <!-- FORM PANEL -->
+    <div class="panel">
+      <h2>Enter details</h2>
+
+      <label>Full Name</label>
+      <input id="name" type="text" placeholder="John Doe" />
+
+      <div class="row">
+        <div class="col-2">
+          <label>Email</label>
+          <input id="email" type="email" placeholder="john@example.com" />
+        </div>
+        <div class="col-2">
+          <label>Phone</label>
+          <input id="phone" type="text" placeholder="+91 90000 00000" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-2">
+          <label>LinkedIn</label>
+          <input id="linkedin" type="text" placeholder="https://www.linkedin.com/in/username" />
+        </div>
+        <div class="col-2">
+          <label>Professional Title</label>
+          <input id="title" type="text" placeholder="Frontend Developer / Data Analyst" />
+        </div>
+      </div>
+
+      <label>Summary / Objective</label>
+      <textarea id="summary" placeholder="Short professional summary..."></textarea>
+
+      <!-- Education dynamic list -->
+      <label style="margin-top:14px;">Education</label>
+      <div id="educationList"></div>
+      <div class="actions">
+        <button class="small-btn" onclick="addEducation()">+ Add Education</button>
+        <button class="small-btn mutebtn" onclick="clearEducation()">Clear Education</button>
+      </div>
+
+      <!-- Experience dynamic list -->
+      <label style="margin-top:14px;">Experience</label>
+      <div id="experienceList"></div>
+      <div class="actions">
+        <button class="small-btn" onclick="addExperience()">+ Add Experience</button>
+        <button class="small-btn mutebtn" onclick="clearExperience()">Clear Experience</button>
+      </div>
+
+      <!-- Projects dynamic list -->
+      <label style="margin-top:14px;">Projects (brief)</label>
+      <div id="projectList"></div>
+      <div class="actions">
+        <button class="small-btn" onclick="addProject()">+ Add Project</button>
+        <button class="small-btn mutebtn" onclick="clearProjects()">Clear Projects</button>
+      </div>
+
+      <label style="margin-top:14px;">Skills (comma separated)</label>
+      <input id="skills" type="text" placeholder="HTML, CSS, JavaScript, React" />
+
+      <div style="margin-top:14px;">
+        <label>Choose Template</label>
+        <select id="template" onchange="renderPreview()">
+          <option value="1">Template 1 — Classic</option>
+          <option value="2">Template 2 — Modern</option>
+          <option value="iit">Template 3 — IIT Style</option>
+          <option value="nit">Template 4 — NIT Style</option>
+        </select>
+      </div>
+
+      <div class="controls" style="margin-top:14px;">
+        <button class="small-btn" onclick="renderPreview()">Preview</button>
+        <button class="small-btn" onclick="downloadPDF()">Download PDF</button>
+        <button class="small-btn mutebtn" onclick="saveToLocal()">Save</button>
+        <button class="small-btn mutebtn" onclick="loadFromLocal()">Load</button>
+        <button class="small-btn mutebtn" onclick="clearAll()">Reset</button>
+      </div>
+
+      <div class="note">Tip: Use the Save button to store data in your browser (no account required).</div>
+    </div>
+
+    <!-- PREVIEW PANEL -->
+    <div class="preview-wrap">
+      <h2 style="margin:0 0 8px 0;">Resume Preview</h2>
+      <div class="preview" id="previewPane">
+        <div class="resume" id="resumePreview">Fill details and click <b>Preview</b>.</div>
+      </div>
+      <div style="font-size:13px; color:var(--muted);">If the layout is long, PDF will be exported across pages.</div>
+    </div>
+  </div>
+
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    // --- Dynamic Elements ---
+    function escapeHtml(s){return (s||'').toString().replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');}
+
+    function createEducationElement(data={}) {
+      const idx=Date.now()+Math.random();
+      const div=document.createElement('div'); div.className='item'; div.dataset.id=idx;
+      div.innerHTML=`
+        <label>Level</label>
+        <select class="edu-level">
+          <option value="School" ${data.level==='School'?'selected':''}>School</option>
+          <option value="College" ${data.level==='College'?'selected':''}>College</option>
+        </select>
+        <label>Institute</label><input type="text" class="edu-institute" placeholder="Institute name" value="${escapeHtml(data.institute||'')}">
+        <label>Degree</label><input type="text" class="edu-degree" placeholder="Degree / Stream" value="${escapeHtml(data.degree||'')}">
+        <label>Year / Duration</label><input type="text" class="edu-year" placeholder="2019 - 2023" value="${escapeHtml(data.year||'')}">
+        <button class="small-btn mutebtn" onclick="removeItem(this)">Remove</button>
+      `;
+      return div;
+    }
+
+    function createExperienceElement(data={}) {
+      const idx=Date.now()+Math.random();
+      const div=document.createElement('div'); div.className='item'; div.dataset.id=idx;
+      div.innerHTML=`
+        <label>Company / Role</label><input type="text" class="exp-role" placeholder="Company - Role" value="${escapeHtml(data.role||'')}">
+        <label>Duration</label><input type="text" class="exp-duration" placeholder="Jun 2023 - Present" value="${escapeHtml(data.duration||'')}">
+        <label>Details (one per line)</label><textarea class="exp-details" placeholder="Achievement 1...">${escapeHtml(data.details||'')}</textarea>
+        <button class="small-btn mutebtn" onclick="removeItem(this)">Remove</button>
+      `;
+      return div;
+    }
+
+    function createProjectElement(data={}) {
+      const idx=Date.now()+Math.random();
+      const div=document.createElement('div'); div.className='item'; div.dataset.id=idx;
+      div.innerHTML=`
+        <label>Project Title</label><input type="text" class="proj-title" placeholder="Project Name" value="${escapeHtml(data.title||'')}">
+        <label>Short Description</label><textarea class="proj-desc" placeholder="Brief description">${escapeHtml(data.desc||'')}</textarea>
+        <button class="small-btn mutebtn" onclick="removeItem(this)">Remove</button>
+      `;
+      return div;
+    }
+
+    function addEducation(d){document.getElementById('educationList').appendChild(createEducationElement(d));}
+    function addExperience(d){document.getElementById('experienceList').appendChild(createExperienceElement(d));}
+    function addProject(d){document.getElementById('projectList').appendChild(createProjectElement(d));}
+    function removeItem(btn){btn.parentElement.remove();}
+    function clearEducation(){document.getElementById('educationList').innerHTML='';}
+    function clearExperience(){document.getElementById('experienceList').innerHTML='';}
+    function clearProjects(){document.getElementById('projectList').innerHTML='';}
+
+    // --- Gather Data ---
+    function gatherData(){
+      const d={};
+      d.name=document.getElementById('name').value.trim();
+      d.email=document.getElementById('email').value.trim();
+      d.phone=document.getElementById('phone').value.trim();
+      d.linkedin=document.getElementById('linkedin').value.trim();
+      d.title=document.getElementById('title').value.trim();
+      d.summary=document.getElementById('summary').value.trim();
+      d.skills=document.getElementById('skills').value.split(',').map(s=>s.trim()).filter(Boolean);
+      d.template=document.getElementById('template').value;
+
+      d.education=[]; document.querySelectorAll('#educationList .item').forEach(it=>{
+        d.education.push({
+          level: it.querySelector('.edu-level').value,
+          institute: it.querySelector('.edu-institute').value.trim(),
+          degree: it.querySelector('.edu-degree').value.trim(),
+          year: it.querySelector('.edu-year').value.trim()
+        });
+      });
+
+      d.experience=[]; document.querySelectorAll('#experienceList .item').forEach(it=>{
+        d.experience.push({
+          role: it.querySelector('.exp-role').value.trim(),
+          duration: it.querySelector('.exp-duration').value.trim(),
+          details: it.querySelector('.exp-details').value.trim().split('\n').filter(Boolean)
+        });
+      });
+
+      d.projects=[]; document.querySelectorAll('#projectList .item').forEach(it=>{
+        d.projects.push({
+          title: it.querySelector('.proj-title').value.trim(),
+          desc: it.querySelector('.proj-desc').value.trim()
+        });
+      });
+
+      return d;
+    }
+
+    // --- Render Preview ---
+    function renderPreview(){
+      const d=gatherData();
+      const container=document.getElementById('resumePreview');
+      container.className='resume'+(d.template==='2'?' template-2':'');
+      let html=`<div class="r-header">
+        <div><div class="r-name">${escapeHtml(d.name||'Your Name')}</div><div style="color:var(--muted); margin-top:6px;">${escapeHtml(d.title||'')}</div></div>
+        <div class="r-contact">
+          ${d.email?<div>${escapeHtml(d.email)}</div>:''}
+          ${d.phone?<div>${escapeHtml(d.phone)}</div>:''}
+          ${d.linkedin?<div><a href="${escapeHtml(d.linkedin)}" target="_blank">LinkedIn</a></div>:''}
+        </div>
+      </div>`;
+
+      if(d.summary) html+=<div><div class="section-title">Summary</div><div>${escapeHtml(d.summary)}</div></div>;
+      if(d.education.length){html+=<div class="section-title">Education</div>; d.education.forEach(ed=>{
+        html+=<div>${escapeHtml(ed.level)} - ${escapeHtml(ed.degree||'')} @ ${escapeHtml(ed.institute||'')} (${escapeHtml(ed.year||'')})</div>;});}
+      if(d.experience.length){html+=<div class="section-title">Experience</div>; d.experience.forEach(exp=>{
+        html+=<div><strong>${escapeHtml(exp.role||'')}</strong> <span style="float:right;color:var(--muted);font-size:13px;">${escapeHtml(exp.duration||'')}</span><div style="clear:both;"></div><ul class="pl">${exp.details.map(r=><li>${escapeHtml(r)}</li>).join('')}</ul></div>;});}
+      if(d.projects.length){html+=<div class="section-title">Projects</div>; d.projects.forEach(p=>{
+        html+=<div><strong>${escapeHtml(p.title||'')}</strong>: ${escapeHtml(p.desc||'')}</div>;});}
+      if(d.skills.length){html+=<div class="section-title">Skills</div>; html+=d.skills.map(s=><span class="skill-badge">${escapeHtml(s)}</span>).join('');}
+
+      container.innerHTML=html;
+    }
+
+    // --- PDF Export ---
+    async function downloadPDF(){
+      renderPreview();
+      const preview=document.getElementById('resumePreview');
+      const originalWidth=preview.style.width; preview.style.width='800px';
+      await new Promise(r=>setTimeout(r,150));
+      const canvas=await html2canvas(preview,{scale:2,useCORS:true,backgroundColor:null});
+      const imgData=canvas.toDataURL('image/png');
+      const { jsPDF }=window.jspdf;
+      const pdf=new jsPDF('p','pt','a4');
+      const pdfWidth=pdf.internal.pageSize.getWidth();
+      const pdfHeight=pdf.internal.pageSize.getHeight();
+      const ratio=canvas.width/pdfWidth;
+      const imgHeightInPdf=canvas.height/ratio;
+      pdf.addImage(imgData,'PNG',0,0,pdfWidth,imgHeightInPdf);
+      let remainingHeight=imgHeightInPdf-pdfHeight; let position=-pdfHeight;
+      while(remainingHeight> -1){position+=pdfHeight; pdf.addPage(); pdf.addImage(imgData,'PNG',0,position,pdfWidth,imgHeightInPdf); remainingHeight-=pdfHeight;}
+      pdf.save((document.getElementById('name').value.trim()||'resume')+'.pdf');
+      preview.style.width=originalWidth;
+    }
+
+    // --- Save / Load ---
+    function saveToLocal(){localStorage.setItem('resume_builder_data',JSON.stringify(gatherData())); alert('Saved ✅');}
+    function loadFromLocal(){const raw=localStorage.getItem('resume_builder_data'); if(!raw){alert('No saved data'); return;} const d=JSON.parse(raw);
+      document.getElementById('name').value=d.name||'';
+      document.getElementById('email').value=d.email||'';
+      document.getElementById('phone').value=d.phone||'';
+      document.getElementById('linkedin').value=d.linkedin||'';
+      document.getElementById('title').value=d.title||'';
+      document.getElementById('summary').value=d.summary||'';
+      document.getElementById('skills').value=(d.skills||[]).join(', ');
+      document.getElementById('template').value=d.template||'1';
+      clearEducation(); (d.education||[]).forEach(ed=>addEducation(ed));
+      clearExperience(); (d.experience||[]).forEach(ex=>addExperience(ex));
+      clearProjects(); (d.projects||[]).forEach(p=>addProject(p));
+      renderPreview(); alert('Loaded ✅');
+    }
+
+    function clearAll(){if(!confirm('Clear all fields?')) return;
+      document.getElementById('name').value=''; document.getElementById('email').value='';
+      document.getElementById('phone').value=''; document.getElementById('linkedin').value='';
+      document.getElementById('title').value=''; document.getElementById('summary').value='';
+      document.getElementById('skills').value=''; document.getElementById('template').value='1';
+      clearEducation(); clearExperience(); clearProjects(); document.getElementById('resumePreview').innerText='Fill details and click Preview.';
+    }
+
+    // --- Initial Samples ---
+    addEducation({level:'College', institute:'Your College / University', degree:'B.Tech - CS', year:'2022 - 2026'});
+    addExperience({role:'Intern - Company Name', duration:'Jun 2024 - Aug 2024', details:'Worked on feature X\nImproved Y by 10%'});
+    addProject({title:'Sample Project', desc:'Short description of project.'});
+    renderPreview();
+  </script>
+</body>
+</html>
